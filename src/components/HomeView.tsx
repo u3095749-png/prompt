@@ -204,7 +204,6 @@ export function HomeView({
             </div>
           </motion.div>
         </div>
-      </div>
       </section>
 
       {/* Primary Interactive Image-to-Prompt Workspace */}
