@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Menu, Wand2, X, Zap } from "lucide-react";
 import type { AnalysisResult, PromptHistoryEntry } from "./types/promptify.ts";
@@ -8,7 +8,6 @@ import { ToastContainer, type ToastMessage } from "./components/ToastContainer.t
 import VideoPreIntro from "./components/VideoPreIntro.tsx";
 import CinematicIntro from "./components/CinematicIntro.tsx";
 
-const Luxury3DBackground = lazy(() => import("./components/Luxury3DBackground.tsx"));
 
 // Views
 import { HomeView } from "./components/HomeView.tsx";
@@ -213,10 +212,6 @@ export default function App() {
       {/* Luxury 3D Animated Background (only active after intro finishes) */}
       {introStage === "done" && (
         <>
-          <Suspense fallback={<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[#05060b]" />}>
-            <Luxury3DBackground />
-          </Suspense>
-
           {/* Top Navigation Bar */}
           <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05060b]/95">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3.5 sm:px-8">
