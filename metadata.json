@@ -1,0 +1,6 @@
+{
+  "name": "Promptify AI",
+  "description": "Futuristic AI Creative Studio featuring a guest-first freemium model with 10 powerful creative AI tools, image-to-prompt reverse engineering, prompt library, and instant creation tools.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
