@@ -5,6 +5,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { GoogleGenAI } from "@google/genai";
+import JSZip from "jszip";
 import type {
   AnalysisResult,
   PromptMode,
@@ -630,6 +631,73 @@ async function startServer() {
     });
   });
 
+  // Project ZIP Export for GitHub & Vercel
+  function addDirToZip(
+    zip: any,
+    dirPath: string,
+    zipFolder: string,
+    excludeDirs = new Set(["node_modules", "dist", ".git", ".aistudio"])
+  ) {
+    if (!fs.existsSync(dirPath)) return;
+    const entries = fs.readdirSync(dirPath, { withFileTypes: true });
+    for (const entry of entries) {
+      if (excludeDirs.has(entry.name)) continue;
+      // Exclude temporary screenshot attachments in public/assets/aistudio starting with image_
+      if (zipFolder.includes("public/assets/aistudio") && entry.name.startsWith("image_")) continue;
+      const fullPath = path.join(dirPath, entry.name);
+      const zipPath = path.posix.join(zipFolder, entry.name);
+      if (entry.isDirectory()) {
+        addDirToZip(zip, fullPath, zipPath, excludeDirs);
+      } else if (entry.isFile()) {
+        try {
+          const content = fs.readFileSync(fullPath);
+          zip.file(zipPath, content);
+        } catch {
+          // skip unreadable files
+        }
+      }
+    }
+  }
+
+  app.get("/api/project/zip", async (_req, res) => {
+    try {
+      const ZipConstructor = (JSZip as any).default || JSZip;
+      const zip = new ZipConstructor();
+
+      const rootFiles = [
+        "package.json",
+        "tsconfig.json",
+        "vite.config.ts",
+        "server.ts",
+        "index.html",
+        "metadata.json",
+        ".env.example",
+        ".gitignore",
+        "README.md",
+      ];
+
+      for (const file of rootFiles) {
+        const filePath = path.join(__dirname, file);
+        if (fs.existsSync(filePath)) {
+          zip.file(file, fs.readFileSync(filePath));
+        }
+      }
+
+      addDirToZip(zip, path.join(__dirname, "src"), "src");
+      addDirToZip(zip, path.join(__dirname, "public"), "public");
+
+      const zipBuffer = await zip.generateAsync({ type: "nodebuffer" });
+
+      res.setHeader("Content-Type", "application/zip");
+      res.setHeader("Content-Disposition", 'attachment; filename="Promptify-AI-Production-Ready.zip"');
+      res.send(zipBuffer);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to generate project zip.";
+      res.status(500).json({ error: msg });
+    }
+  });
+
+  // ==========================================================================
   // SESSION & CREDIT MANAGEMENT ENDPOINTS
   // ==========================================================================
   app.get("/api/session/status", (req, res) => {
