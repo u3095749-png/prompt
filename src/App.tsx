@@ -1,4 +1,4 @@
-import { lazy, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Menu, Wand2, X, Zap } from "lucide-react";
 import type { AnalysisResult, PromptHistoryEntry } from "./types/promptify.ts";
