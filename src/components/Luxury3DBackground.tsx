@@ -189,7 +189,7 @@ export default function Luxury3DBackground() {
       energyRings.forEach((ring, i) => { ring.rotation.z = t * (i % 2 ? -0.22 : 0.18) + i * 1.4; });
       arches.forEach((arch, i) => { arch.rotation.y = Math.sin(t * 0.18 + i) * 0.035; });
       crystals.forEach((crystal, i) => { crystal.rotation.y = t * 0.18 + i; crystal.position.y += Math.sin(t * 0.8 + i) * 0.0008; });
-      waterfalls.forEach((waterfall, i) => { waterfall.material.opacity = 0.25 + (Math.sin(t * 1.6 + i) + 1) * 0.09; });
+      waterfalls.forEach((waterfall, i) => { (waterfall.material as THREE.MeshBasicMaterial).opacity = 0.25 + (Math.sin(t * 1.6 + i) + 1) * 0.09; });
       particles.rotation.y = t * 0.012;
       cyanLight.position.x = -6 + Math.sin(t * 0.28) * 1.3;
       violetLight.position.x = 6 + Math.cos(t * 0.24) * 1.3;
