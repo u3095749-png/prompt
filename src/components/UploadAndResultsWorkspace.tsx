@@ -26,6 +26,7 @@ import {
   downloadTextFile,
   downloadZipArchive,
   fileToDataUrl,
+  getDataUrlMimeType,
   formatFileSize,
   urlToImagePayload,
   validateImageFile,
@@ -200,7 +201,7 @@ export function UploadAndResultsWorkspace({
       try {
         const dataUrl = await fileToDataUrl(file);
         const base64 = dataUrl.split(",")[1] || "";
-        const mime =
+        const fallbackMime =
           file.type && file.type.startsWith("image/")
             ? file.type.toLowerCase()
             : file.name.toLowerCase().endsWith(".png")
@@ -208,6 +209,7 @@ export function UploadAndResultsWorkspace({
               : file.name.toLowerCase().endsWith(".webp")
                 ? "image/webp"
                 : "image/jpeg";
+        const mime = getDataUrlMimeType(dataUrl, fallbackMime);
 
         setSelectedImage({
           fileName: file.name,
