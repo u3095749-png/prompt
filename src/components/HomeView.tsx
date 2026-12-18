@@ -1,12 +1,22 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Bookmark, Package, Upload, Wand2, Zap } from "lucide-react";
+import { Bookmark, Upload, Wand2, Zap } from "lucide-react";
 import type { AnalysisResult, PromptHistoryEntry } from "../types/promptify.ts";
 import type { GuestSession, StudioToolId } from "../types/studio.ts";
 import { STUDIO_TOOLS } from "../data/studioTools.ts";
 import { UploadAndResultsWorkspace } from "./UploadAndResultsWorkspace.tsx";
 import { HistoryAndSavedSection } from "./HistoryAndSavedSection.tsx";
 import { CapabilitiesSection, HowItWorksSection } from "./MarketingSections.tsx";
+
+const Luxury3DBackground = lazy(() => import("./Luxury3DBackground.tsx"));
+
+const HERO_BACKGROUND_IMAGES = [
+  "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2000&q=85",
+  "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2000&q=85",
+  "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2000&q=85",
+  "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=2000&q=85",
+  "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=2000&q=85",
+];
 
 const HolographicSphereScene = lazy(() => import("./HolographicSphereScene.tsx"));
 
@@ -55,11 +65,49 @@ export function HomeView({
   onUploadClick,
   onNotify,
 }: HomeViewProps) {
+  const [activeHeroImage, setActiveHeroImage] = useState(0);
+  const [typedHeading, setTypedHeading] = useState("");
+  const heroHeading = "Upload Any Image. Discover Its Perfect Prompt.";
+
+  useEffect(() => {
+    const imageTimer = window.setInterval(() => {
+      setActiveHeroImage((current) => (current + 1) % HERO_BACKGROUND_IMAGES.length);
+    }, 3000);
+    return () => window.clearInterval(imageTimer);
+  }, []);
+
+  useEffect(() => {
+    let character = 0;
+    const typingTimer = window.setInterval(() => {
+      character += 1;
+      setTypedHeading(heroHeading.slice(0, character));
+      if (character >= heroHeading.length) window.clearInterval(typingTimer);
+    }, 58);
+    return () => window.clearInterval(typingTimer);
+  }, []);
+
   return (
     <div className="relative">
       {/* Hero Section preserving original 3D Holographic Sphere & Framer Motion animations */}
-      <section className="mx-auto max-w-7xl px-5 pb-12 pt-8 sm:px-8 lg:pb-16 lg:pt-12">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-6">
+      <section className="relative isolate mx-auto max-w-7xl overflow-hidden px-5 pb-12 pt-8 sm:px-8 lg:pb-16 lg:pt-12">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          {HERO_BACKGROUND_IMAGES.map((image, index) => (
+            <div
+              key={image}
+              className={`absolute inset-0 bg-cover bg-center transition-opacity duration-[1200ms] ease-in-out ${activeHeroImage === index ? "opacity-100" : "opacity-0"}`}
+              style={{ backgroundImage: `url("${image}")`, transform: "scale(1.035)" }}
+            />
+          ))}
+          <div className="absolute inset-0 bg-[#05060b]/75" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#05060b]/90 via-[#05060b]/55 to-[#05060b]/65" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#05060b]/15 via-transparent to-[#05060b]/80" />
+        </div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10">
+          <Suspense fallback={null}>
+            <Luxury3DBackground />
+          </Suspense>
+        </div>
+        <div className="relative z-20 grid items-center gap-10 lg:grid-cols-12 lg:gap-6">
           {/* Left Column: Signature Typography & Primary CTAs */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -74,9 +122,10 @@ export function HomeView({
                 lineHeight: 1.04,
               }}
             >
-              <span className="text-grad-animated text-grad-platinum">Upload Any Image. </span>
-              <span className="text-grad-animated text-grad-brand">
-                Discover Its Perfect Prompt.
+              <span aria-label={heroHeading}>
+                <span className="text-grad-animated text-grad-platinum">{typedHeading.slice(0, 18)}</span>
+                <span className="text-grad-animated text-grad-brand">{typedHeading.slice(18)}</span>
+                <span aria-hidden="true" className="ml-1 inline-block h-[0.8em] w-[2px] translate-y-[0.08em] animate-pulse bg-sky-300" />
               </span>
             </h1>
 
@@ -94,16 +143,6 @@ export function HomeView({
                 <Upload className="h-4 w-4" />
                 Upload &amp; Analyze Image
               </button>
-
-              <a
-                href="/api/project/zip"
-                download="Promptify-AI-Production-Ready.zip"
-                className="btn-luxury-hover inline-flex items-center gap-2 rounded-xl border border-cyan-500/40 bg-cyan-500/10 px-5 py-3.5 text-sm font-semibold text-cyan-200 shadow-[0_0_24px_rgba(56,189,248,0.2)] hover:border-cyan-400 hover:bg-cyan-500/20 whitespace-nowrap shrink-0"
-                title="Download Complete Project ZIP for GitHub & Vercel"
-              >
-                <Package className="h-4 w-4 text-cyan-300" />
-                <span>Download Project ZIP</span>
-              </a>
 
               <button
                 type="button"

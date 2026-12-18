@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Download, Layers, Sparkles, Upload } from "lucide-react";
 import type { BackgroundRemovedResult } from "../../types/studio.ts";
-import { fileToDataUrl, validateImageFile } from "../../utils/imageHelpers.ts";
+import { fileToDataUrl, getDataUrlMimeType, validateImageFile } from "../../utils/imageHelpers.ts";
 import { getOrCreateGuestSessionId } from "../../utils/sessionManager.ts";
 
 interface BackgroundRemoverWorkspaceProps {
@@ -33,7 +33,7 @@ export function BackgroundRemoverWorkspace({ onSuccess, onNotify }: BackgroundRe
     try {
       const dataUrl = await fileToDataUrl(file);
       const base64 = dataUrl.split(",")[1] || "";
-      setSelectedImage({ dataUrl, base64, mime: file.type || "image/jpeg" });
+      setSelectedImage({ dataUrl, base64, mime: getDataUrlMimeType(dataUrl, file.type || "image/jpeg") });
       setResult(null);
     } catch {
       onNotify({ type: "error", title: "Upload Failed" });

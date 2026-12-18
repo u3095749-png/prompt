@@ -1618,19 +1618,21 @@ Output JSON with your reply, an extracted/recommended 4-color palette hex codes,
   });
 
   // Client SPA mounting
-  if (process.env.NODE_ENV !== "production") {
+  if (!process.env.VERCEL && process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
     });
     app.use(vite.middlewares);
-  } else {
-    const distPath = path.resolve(__dirname, "dist");
-    if (fs.existsSync(distPath)) {
-      app.use(express.static(distPath));
-      app.get("/{*path}", (_req, res) => {
-        res.sendFile(path.join(distPath, "index.html"));
+  } else if (!process.env.VERCEL) {
+    // On traditional Node hosting, Express serves the Vite build from public/.
+    // On Vercel, its CDN serves public/ files and Express handles API requests.
+    const publicDir = path.resolve(__dirname, "public");
+    if (fs.existsSync(publicDir)) {
+      app.use(express.static(publicDir));
+      app.get("*", (_req, res) => {
+        res.sendFile(path.join(publicDir, "index.html"));
       });
     }
   }

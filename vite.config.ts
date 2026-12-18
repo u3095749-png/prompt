@@ -6,12 +6,18 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Build the SPA into Vercel's public directory. Existing public assets are
+    // preserved because AI Studio also stores runtime images there.
+    publicDir: false as const,
+    build: {
+      outDir: path.resolve(__dirname, 'public'),
+      emptyOutDir: false,
+    },
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Vercel serves static files from public/. Keep source assets available
+      // at their existing root-relative /src/assets/... URLs after the build.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -19,11 +25,11 @@ export default defineConfig(() => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
+          const publicDir = path.resolve(__dirname, 'public');
           const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          const publicAssets = path.resolve(publicDir, 'src/assets');
+          if (fs.existsSync(publicDir) && fs.existsSync(srcAssets)) {
+            fs.cpSync(srcAssets, publicAssets, {recursive: true, force: true});
           }
         },
       },

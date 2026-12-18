@@ -2,6 +2,7 @@ import JSZip from "jszip";
 
 export const ALLOWED_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_FUNCTION_IMAGE_BYTES = 3 * 1024 * 1024; // Keep base64 JSON requests below Vercel's default 4.5 MB limit
 
 export function validateImageFile(file: File): string | null {
   const mime = file.type.toLowerCase();
@@ -28,19 +29,73 @@ export function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export function fileToDataUrl(file: File): Promise<string> {
+function readBlobAsDataUrl(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve(reader.result);
-      } else {
-        reject(new Error("Could not read image file."));
-      }
+      if (typeof reader.result === "string") resolve(reader.result);
+      else reject(new Error("Could not read image file."));
     };
     reader.onerror = () => reject(new Error("Failed to read image file."));
-    reader.readAsDataURL(file);
+    reader.readAsDataURL(blob);
   });
+}
+
+function dataUrlByteLength(dataUrl: string): number {
+  const base64 = dataUrl.split(",")[1] || "";
+  return Math.ceil((base64.length * 3) / 4);
+}
+
+export function getDataUrlMimeType(dataUrl: string, fallback = "image/jpeg"): string {
+  return /^data:(image\/[a-z0-9.+-]+);base64,/i.exec(dataUrl)?.[1]?.toLowerCase() || fallback;
+}
+
+export async function fileToDataUrl(file: Blob): Promise<string> {
+  if (file.size <= MAX_FUNCTION_IMAGE_BYTES) return readBlobAsDataUrl(file);
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = objectUrl;
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("Could not decode this image for upload."));
+    });
+
+    let scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight));
+    let quality = 0.84;
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (!context) return readBlobAsDataUrl(file);
+
+    for (let attempt = 0; attempt < 14; attempt += 1) {
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+      let dataUrl = canvas.toDataURL("image/webp", quality);
+      if (!dataUrl.startsWith("data:image/webp")) {
+        dataUrl = canvas.toDataURL("image/jpeg", quality);
+      }
+      if (dataUrlByteLength(dataUrl) <= MAX_FUNCTION_IMAGE_BYTES) return dataUrl;
+
+      if (quality > 0.6) {
+        quality = Math.max(0.58, quality - 0.08);
+      } else {
+        scale *= 0.82;
+        quality = 0.78;
+      }
+    }
+
+    const finalDataUrl = canvas.toDataURL("image/jpeg", 0.5);
+    if (dataUrlByteLength(finalDataUrl) > MAX_FUNCTION_IMAGE_BYTES) {
+      throw new Error("Image could not be compressed enough for secure upload. Please choose a smaller image.");
+    }
+    return finalDataUrl;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
 }
 
 export async function urlToImagePayload(
@@ -51,20 +106,15 @@ export async function urlToImagePayload(
     throw new Error("Could not load sample image.");
   }
   const blob = await response.blob();
-  const mimeType =
-    blob.type && blob.type.startsWith("image/") ? blob.type : "image/jpeg";
-  const dataUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error("Failed to encode image."));
-    reader.readAsDataURL(blob);
-  });
+  const fallbackMime = blob.type && blob.type.startsWith("image/") ? blob.type : "image/jpeg";
+  const dataUrl = await fileToDataUrl(blob);
+  const mimeType = getDataUrlMimeType(dataUrl, fallbackMime);
   const base64 = dataUrl.split(",")[1] || "";
   return {
     dataUrl,
     base64,
     mimeType,
-    sizeBytes: blob.size,
+    sizeBytes: dataUrlByteLength(dataUrl),
   };
 }
 
