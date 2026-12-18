@@ -6,6 +6,7 @@ import type { GuestSession, StudioToolId } from "../types/studio.ts";
 import { STUDIO_TOOLS } from "../data/studioTools.ts";
 import { UploadAndResultsWorkspace } from "./UploadAndResultsWorkspace.tsx";
 import { HistoryAndSavedSection } from "./HistoryAndSavedSection.tsx";
+import { CapabilitiesSection, HowItWorksSection } from "./MarketingSections.tsx";
 
 const Luxury3DBackground = lazy(() => import("./Luxury3DBackground.tsx"));
 
@@ -16,7 +17,6 @@ const HERO_BACKGROUND_IMAGES = [
   "https://images.unsplash.com/photo-1511818966892-d7d671e672a2?auto=format&fit=crop&w=2000&q=85",
   "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=2000&q=85",
 ];
-import { CapabilitiesSection, HowItWorksSection } from "./MarketingSections.tsx";
 
 const HolographicSphereScene = lazy(() => import("./HolographicSphereScene.tsx"));
 
