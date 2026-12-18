@@ -112,16 +112,13 @@ export default function FullSite3DExperience() {
 
     const resize = () => {
       const width = Math.max(window.innerWidth, 1);
-      const height = Math.max(document.documentElement.scrollHeight, window.innerHeight);
-      camera.aspect = width / Math.max(window.innerHeight, 1);
+      const height = Math.max(window.innerHeight, 1);
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height);
-      host.style.height = `${height}px`;
     };
     resize();
     window.addEventListener("resize", resize);
-    const observer = new ResizeObserver(resize);
-    observer.observe(document.documentElement);
 
     const clock = new THREE.Clock();
     let frame = 0;
@@ -150,7 +147,6 @@ export default function FullSite3DExperience() {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointer);
-      observer.disconnect();
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh || object instanceof THREE.Points) {
           object.geometry.dispose();
