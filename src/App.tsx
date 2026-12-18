@@ -17,6 +17,7 @@ import { PromptLibraryView } from "./components/PromptLibraryView.tsx";
 import { PricingView } from "./components/PricingView.tsx";
 import { HelpCenterView, PrivacyPolicyView, TermsOfServiceView } from "./components/LegalViews.tsx";
 import { AdminDashboardView } from "./components/AdminDashboardView.tsx";
+import FullSite3DExperience from "./components/FullSite3DExperience.tsx";
 
 const INTRO_SESSION_KEY = "promptify_intro_played_v1";
 const HISTORY_STORAGE_KEY = "promptify_history_v1";
@@ -212,6 +213,7 @@ export default function App() {
       {/* Luxury 3D Animated Background (only active after intro finishes) */}
       {introStage === "done" && (
         <>
+          <FullSite3DExperience />
           {/* Top Navigation Bar */}
           <header className="sticky top-0 z-40 border-b border-white/10 bg-[#05060b]/95">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-5 py-3.5 sm:px-8">
