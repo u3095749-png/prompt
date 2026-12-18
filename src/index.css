@@ -200,10 +200,10 @@
    Pricing, Help and Admin without changing their existing functionality.
    ========================================================================== */
 .site-3d-atmosphere {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 100%;
-  min-height: 100%;
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
