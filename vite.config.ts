@@ -8,7 +8,7 @@ export default defineConfig(() => {
   return {
     // Build the SPA into Vercel's public directory. Existing public assets are
     // preserved because AI Studio also stores runtime images there.
-    publicDir: false,
+    publicDir: false as const,
     build: {
       outDir: path.resolve(__dirname, 'public'),
       emptyOutDir: false,
