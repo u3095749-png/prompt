@@ -609,7 +609,7 @@ async function analyzeWithRetry(params: {
   throw lastError;
 }
 
-async function startServer() {
+async function createApp() {
   const app = express();
   app.set("trust proxy", 1);
   app.use(express.json({ limit: "20mb" }));
@@ -1637,12 +1637,15 @@ Output JSON with your reply, an extracted/recommended 4-color palette hex codes,
     }
   }
 
+  return app;
+}
+
+const app = await createApp();
+
+if (!process.env.VERCEL) {
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`Promptify AI Creative Studio listening on http://localhost:${PORT}`);
   });
 }
 
-startServer().catch((err) => {
-  console.error("Failed to start server:", err);
-  process.exit(1);
-});
+export default app;
