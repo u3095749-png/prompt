@@ -125,7 +125,7 @@ export default function Luxury3DBackground() {
     architecture.add(rightArch);
 
     // Tall cut-stone monoliths and layered architectural plinths.
-    const monoliths: THREE.Mesh[] = [];
+    const monoliths: Array<{ mesh: THREE.Mesh; baseY: number }> = [];
     const monolithSpecs = [
       { x: -6.1, y: -0.15, z: -4.2, w: 1.0, h: 5.6, r: -0.11 },
       { x: 6.15, y: -0.25, z: -4.8, w: 1.15, h: 5.1, r: 0.1 },
@@ -140,7 +140,7 @@ export default function Luxury3DBackground() {
       mesh.position.set(spec.x, spec.y, spec.z);
       mesh.rotation.z = spec.r;
       architecture.add(mesh);
-      monoliths.push(mesh);
+      monoliths.push({ mesh, baseY: spec.y });
     }
 
     const plinth = new THREE.Mesh(
@@ -223,8 +223,8 @@ export default function Luxury3DBackground() {
       architecture.position.y = Math.sin(elapsed * 0.2) * 0.055;
       cyanLight.position.x = -7 + Math.sin(elapsed * 0.22) * 1.4;
       violetLight.position.x = 7 + Math.cos(elapsed * 0.18) * 1.2;
-      monoliths.forEach((mesh, index) => {
-        mesh.position.y += Math.sin(elapsed * 0.32 + index) * 0.0008;
+      monoliths.forEach(({ mesh, baseY }, index) => {
+        mesh.position.y = baseY + Math.sin(elapsed * 0.32 + index) * 0.055;
       });
       renderer.render(scene, camera);
       if (!reducedMotion) frameId = window.requestAnimationFrame(animate);
