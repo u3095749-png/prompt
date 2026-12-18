@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Copy, Download, FileText, Sparkles, Upload } from "lucide-react";
 import type { PhotoDescriptionResult } from "../../types/studio.ts";
-import { fileToDataUrl, validateImageFile } from "../../utils/imageHelpers.ts";
+import { fileToDataUrl, getDataUrlMimeType, validateImageFile } from "../../utils/imageHelpers.ts";
 import { getOrCreateGuestSessionId } from "../../utils/sessionManager.ts";
 
 interface PhotoDescriptionWorkspaceProps {
@@ -26,7 +26,7 @@ export function PhotoDescriptionWorkspace({ onSuccess, onNotify }: PhotoDescript
     try {
       const dataUrl = await fileToDataUrl(file);
       const base64 = dataUrl.split(",")[1] || "";
-      setSelectedImage({ dataUrl, base64, mime: file.type || "image/jpeg" });
+      setSelectedImage({ dataUrl, base64, mime: getDataUrlMimeType(dataUrl, file.type || "image/jpeg") });
       setResult(null);
     } catch {
       onNotify({ type: "error", title: "Upload Failed" });
