@@ -1618,7 +1618,7 @@ Output JSON with your reply, an extracted/recommended 4-color palette hex codes,
   });
 
   // Client SPA mounting
-  if (process.env.NODE_ENV !== "production") {
+  if (!process.env.VERCEL && process.env.NODE_ENV !== "production") {
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: { middlewareMode: true },
